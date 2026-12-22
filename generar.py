@@ -173,7 +173,14 @@ def cara(cx, cy, nariz, bigotes):
             f'<path d="M{cx - 34} {cy + 4}l-44-7M{cx - 34} {cy + 12}l-42 6M{cx + 34} {cy + 4}l44-7M{cx + 34} {cy + 12}l42 6" stroke="{bigotes}" stroke-width="2.200" stroke-linecap="round"/>')
 
 
-def javi(x, y, dormido):
+def gorro(x, y, e, giro):
+    """Gorro navideño; (x, y) es el centro del borde blanco."""
+    return f'''<g transform="translate({x} {y}) rotate({giro}) scale({e})" stroke="{INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-36 -4C-32 -44 -8 -70 20 -66C44 -62 56 -44 58 -26C46 -36 36 -38 28 -34C34 -24 36 -14 36 -4Z" fill="#d8343f"/><path d="M28 -34C22 -42 14 -46 6 -46" fill="none"/>
+<circle cx="58" cy="-20" r="11" fill="#fffaf1"/><rect x="-43" y="-12" width="86" height="20" rx="10" fill="#fffaf1"/></g>'''
+
+
+def javi(x, y, dormido, navidad):
     t = f'stroke="{INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"'
     cola = "M44 -16C96 -8 116 -40 98 -76C90 -94 98 -108 110 -110"
     return f'''<g transform="translate({x} {y})">
@@ -188,10 +195,10 @@ def javi(x, y, dormido):
 <path d="M-49 -214L-48 -246L-26 -230ZM49 -214L48 -246L26 -230Z" fill="#dba6ac"/>
 <path d="M0 -240C44 -240 72 -214 72 -182C72 -148 40 -132 0 -132S-72 -148 -72 -182C-72 -214 -44 -240 0 -240Z" fill="url(#plataCara)" {t}/>
 <ellipse cx="-13" cy="-155" rx="19" ry="14" fill="#c3ccd7"/><ellipse cx="13" cy="-155" rx="19" ry="14" fill="#c3ccd7"/>
-{ojos(0, -188, 31, "#e9b63f", dormido)}{cara(0, -170, "#6d7486", "#f7f9fb")}</g></g>'''
+{ojos(0, -188, 31, "#e9b63f", dormido)}{cara(0, -170, "#6d7486", "#f7f9fb")}{gorro(0, -236, 1, -6) if navidad else ""}</g></g>'''
 
 
-def oli(x, y):
+def oli(x, y, navidad):
     t = f'stroke="{INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"'
     cuerpo = "M-104 0C-124 -62 -72 -108 4 -106C84 -104 128 -62 116 0Z"
     cab = "M-46 -190C-6 -190 20 -166 20 -136C20 -104 -10 -90 -46 -90S-112 -104 -112 -136C-112 -166 -86 -190 -46 -190Z"
@@ -207,7 +214,7 @@ def oli(x, y):
 <path d="M-102 -150L-100 -210Q-98 -216 -92 -212L-54 -184Z" fill="#e98a3a" {t}/><path d="M10 -150L8 -210Q6 -216 0 -212L-38 -184Z" fill="#343040" {t}/>
 <path d="M-92 -166L-91 -195L-71 -180ZM0 -166L-1 -195L-21 -180Z" fill="#f3b3b3"/>
 <path d="{cab}" fill="#fffaf1"/><g clip-path="url(#ca)"><path d="M-120 -200H-54C-50 -170 -54 -150 -66 -128C-78 -112 -100 -118 -120 -122Z" fill="#e98a3a"/><path d="M-36 -200H30V-126C10 -112 -16 -116 -26 -134C-34 -150 -40 -176 -36 -200Z" fill="#343040"/><path d="M-8 -200L0 -176L12 -168L30 -200Z" fill="#e98a3a"/></g><path d="{cab}" fill="none" {t}/>
-{ojos(-46, -142, 29, "#9ed27a", False)}{cara(-46, -125, "#ee8f97", "#fffaf1")}</g></g>'''
+{ojos(-46, -142, 29, "#9ed27a", False)}{cara(-46, -125, "#ee8f97", "#fffaf1")}{gorro(-46, -187, .82, 5) if navidad else ""}</g></g>'''
 
 
 def anteojos(x, y):
@@ -228,6 +235,8 @@ def dibujar(g, k):
         p[0], p[1] = GRIS[f]
     edificios, unidad = ciudad(p, g["contribuciones"])
     dormido = k["ahora"].hour < 7
+    navidad = k["ahora"].month == 12  # gorros solo en diciembre
+    alto_javi, alto_oli = (156, 214) if navidad else (200, 252)
     hora = k["ahora"].strftime("%H:%M")
     ventanas = "una ventana encendida cada una" if unidad == 1 else f"una ventana encendida cada {unidad}"
     datos = [(40, miles(g["contribuciones"]), "contribuciones en 12 meses", ventanas),
@@ -237,7 +246,7 @@ def dibujar(g, k):
     fila = ""
     for x, n, a, b in datos:
         fila += f'<text x="{x}" y="541" class="n">{n}</text><text x="{x}" y="564" class="a">{a}</text><text x="{x}" y="585" class="b">{b}</text>'
-    alt = (f"Javi, gato gris plateado, y Oli, gata calicó, en una ventana de {CIUDAD}. {texto}, {k['temp']} °C a las {hora}. "
+    alt = (f"Javi, gato gris plateado, y Oli, gata calicó, en una ventana de {CIUDAD}{", con gorros navideños" if navidad else ""}. {texto}, {k['temp']} °C a las {hora}. "
            f"{g['contribuciones']} contribuciones en 12 meses y {g['prs']} PRs mergeados en proyectos de otra gente.")
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t"><title id="t">{escape(alt)}</title>
 <defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="{p[0]}"/><stop offset=".72" stop-color="{p[1]}"/></linearGradient>
@@ -265,9 +274,9 @@ text{{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Tr
 <g clip-path="url(#m)"><g clip-path="url(#v)"><rect width="{W}" height="{SILL}" fill="url(#cielo)"/>{cielo(f, t)}{edificios}{precipitacion(t)}</g>
 <g fill="{p[5]}"><text x="38" y="112" class="temp">{k["temp"]}°</text><text x="42" y="150" class="c">{texto}</text>
 <text x="42" y="179" class="d">Sensación {k["sens"]}°, viento {k["viento"]} km/h</text><text x="42" y="206" class="d">{CIUDAD}, {hora}</text>
-<text x="630" y="200" class="nombre">Javi</text><text x="794" y="252" class="nombre">Oli</text></g>
+<text x="630" y="{alto_javi}" class="nombre">Javi</text><text x="794" y="{alto_oli}" class="nombre">Oli</text></g>
 <rect y="{SILL - 12}" width="{W}" height="32" fill="#f1e7d3"/><rect y="{SILL + 20}" width="{W}" height="110" fill="#125a5e"/><rect y="{SILL + 20}" width="{W}" height="7" fill="#0b4246"/>
-{anteojos(470, SILL)}{javi(630, SILL + 4, dormido)}{oli(840, SILL + 4)}
+{anteojos(470, SILL)}{javi(630, SILL + 4, dormido, navidad)}{oli(840, SILL + 4, navidad)}
 {fila}
 </g></svg>'''
 

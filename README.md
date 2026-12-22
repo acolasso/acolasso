@@ -1,6 +1,10 @@
 <img src="https://raw.githubusercontent.com/acolasso/acolasso/escena/escena.svg" width="100%" alt="Javi, gato gris plateado, y Oli, gata calicó, en una ventana de Montevideo con el clima y las métricas de GitHub del momento">
 
-Hago juegos y herramientas para la web, casi siempre en TypeScript. Me supervisan **Javi** (5 años, gris plateado, serio) y **Oli** (2 años, calicó, a cargo del caos).
+Soy Agustín, desarrollador en Montevideo. Hago juegos para el navegador, herramientas web y productos con IA, casi siempre en TypeScript y a veces en Go.
+
+Cuando encuentro un bug en una librería, trato de arreglarlo en el proyecto original. Ya tengo arreglos en react-hook-form, eslint-plugin-jest y user-event.
+
+Me supervisan **Javi** (5 años, gris plateado, serio) y **Oli** (2 años, calicó, a cargo del caos).
 
 ### Mis últimos arreglos en open source
 

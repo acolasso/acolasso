@@ -1,0 +1,36 @@
+name: Redibujar la ventana
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: escena
+jobs:
+  dibujar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dibujar con datos reales
+        run: python3 generar.py "$RUNNER_TEMP/escena.svg"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # El README solo cambia cuando hay un PR nuevo.
+          if ! git diff --quiet README.md; then
+            git commit -am "Actualizar la lista de PRs"
+            git push
+          fi
+          # La imagen vive en su propia rama, siempre con un solo commit.
+          git switch --orphan escena
+          cp "$RUNNER_TEMP/escena.svg" escena.svg
+          git add escena.svg
+          git commit -m "Redibujar la ventana"
+          git push --force origin escena
